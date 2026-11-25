@@ -1,7 +1,7 @@
 name: Deploy (production)
 
-# Merging to main queues a production deployment that WAITS for manual approval
-# (configure required reviewers on the "production" GitHub Environment).
+# Every merge to main deploys to production automatically (no approval step).
+# To add one later, set required reviewers on the "TourneyForge PROD Env" GitHub Environment.
 # You can also trigger a redeploy by hand from the Actions tab.
 on:
   push:
@@ -19,10 +19,10 @@ jobs:
   deploy:
     name: Deploy to tourneyforge.com
     runs-on: ubuntu-latest
-    # The approval gate: the job pauses here until a required reviewer approves,
-    # as long as the "production" environment has required reviewers set.
+    # Uses this environment's secrets. If required reviewers are ever set on it,
+    # the job will pause here until one approves.
     environment:
-      name: production
+      name: TourneyForge PROD Env
       url: https://tourneyforge.com/
 
     steps:
@@ -30,10 +30,10 @@ jobs:
         # Pin to a commit SHA in production for supply-chain safety; tag shown for clarity.
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.DEPLOY_HOST }}
+          host: ${{ vars.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ secrets.DEPLOY_PORT }}
+          port: ${{ vars.DEPLOY_PORT }}
           script_stop: true
           command_timeout: 10m
           script: |
