@@ -15,6 +15,6 @@ class AddUUIDintoUserSettingsTable extends Migration
 
     public function down()
     {
-        $this->forge->dropColumn('votes', 'user_settings');
+        $this->forge->dropColumn('user_settings', 'uuid');
     }
 }

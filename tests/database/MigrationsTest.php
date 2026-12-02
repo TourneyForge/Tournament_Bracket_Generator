@@ -27,4 +27,14 @@ final class MigrationsTest extends CIUnitTestCase
             $this->assertTrue($this->db->tableExists($table), "Missing table: {$table}");
         }
     }
+
+    public function testAllMigrationsRollBackCleanly(): void
+    {
+        $runner = service('migrations');
+        $runner->setNamespace(null);
+
+        $this->assertTrue($runner->regress(0, 'tests'));
+        $this->assertSame([], $runner->getHistory('tests'));
+        $this->assertSame(['migrations'], $this->db->resetDataCache()->listTables());
+    }
 }

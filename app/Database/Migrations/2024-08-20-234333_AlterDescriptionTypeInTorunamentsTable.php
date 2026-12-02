@@ -19,6 +19,12 @@ class AlterDescriptionTypeInTorunamentsTable extends Migration
 
     public function down()
     {
-        $this->forge->dropColumn('tournaments', 'description');
+        $this->forge->modifyColumn('tournaments', [
+            'description' => [
+                'name' => 'description',
+                'type' => 'text',
+                'null' => true
+            ]
+        ]);
     }
 }
