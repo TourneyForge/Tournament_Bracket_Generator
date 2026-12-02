@@ -14,7 +14,7 @@ class AlterParticipantsTable extends Migration
             'user_id' => ['name' => 'created_by', 'type' => 'INT', 'constraint' => 11],
             'sessionid' => ['name' => 'hash', 'type' => 'varchar', 'constraint' => 255]
         ];
-        $this->forge->modifyColumn('Participants', $fields);
+        $this->forge->modifyColumn('participants', $fields);
 
         $this->forge->dropColumn('participants', 'tournament_id');
         $this->forge->dropColumn('participants', 'order');
@@ -44,9 +44,9 @@ class AlterParticipantsTable extends Migration
             'created_by' => ['name' => 'user_id', 'type' => 'INT', 'constraint' => 11],
             'hash' => ['name' => 'sessionid', 'type' => 'varchar', 'constraint' => 255]
         ];
-        $this->forge->modifyColumn('Participants', $fields);
+        $this->forge->modifyColumn('participants', $fields);
 
-        $this->forge->addColumn('Participants', [
+        $this->forge->addColumn('participants', [
             'tournament_id' => ['type' => 'int', 'constraint' => 11, 'null' => 0],
             'order'         => ['type' => 'int', 'constraint' => 3, 'null' => true]
         ]);
