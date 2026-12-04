@@ -1,0 +1,42 @@
+name: Deploy (production)
+
+# Every merge to main deploys to production automatically (no approval step).
+# To add one later, set required reviewers on the "TourneyForge PROD Env" GitHub Environment.
+# You can also trigger a redeploy by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to tourneyforge.com
+    runs-on: ubuntu-latest
+    # Uses this environment's secrets. If required reviewers are ever set on it,
+    # the job will pause here until one approves.
+    environment:
+      name: TourneyForge PROD Env
+      url: https://tourneyforge.com/
+
+    steps:
+      - name: Deploy over SSH
+        # Pin to a commit SHA in production for supply-chain safety; tag shown for clarity.
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ vars.DEPLOY_PORT }}
+          script_stop: true
+          command_timeout: 10m
+          script: |
+            set -euo pipefail
+            cd /home/tourneyforge/web/tourneyforge.com/public_html/Tournament_Bracket_Generator
+            bash scripts/deploy.sh
