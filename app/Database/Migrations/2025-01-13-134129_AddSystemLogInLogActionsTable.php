@@ -15,6 +15,6 @@ class AddSystemLogInLogActionsTable extends Migration
 
     public function down()
     {
-        $this->forge->dropColumn('system_log', 'log_actions');
+        $this->forge->dropColumn('log_actions', 'system_log');
     }
 }
