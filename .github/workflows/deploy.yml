@@ -1,11 +1,11 @@
 name: Deploy (production)
 
-# Every merge to main deploys to production automatically (no approval step).
+# Every push to features_napsty deploys to production automatically (no approval step).
 # To add one later, set required reviewers on the "TourneyForge PROD Env" GitHub Environment.
 # You can also trigger a redeploy by hand from the Actions tab.
 on:
   push:
-    branches: [main]
+    branches: [features_napsty]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,8 @@ jobs:
 
     steps:
       - name: Deploy over SSH
+        env:
+          DEPLOY_BRANCH: ${{ github.ref_name }}
         # Pin to a commit SHA in production for supply-chain safety; tag shown for clarity.
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -36,7 +38,11 @@ jobs:
           port: ${{ vars.DEPLOY_PORT }}
           script_stop: true
           command_timeout: 10m
+          envs: DEPLOY_BRANCH
           script: |
             set -euo pipefail
             cd /home/tourneyforge/web/tourneyforge.com/public_html/Tournament_Bracket_Generator
+            git config --global --add safe.directory "$PWD"
+            git fetch --prune origin
+            git reset --hard "origin/${DEPLOY_BRANCH}"
             bash scripts/deploy.sh
