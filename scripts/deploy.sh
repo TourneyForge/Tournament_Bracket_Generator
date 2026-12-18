@@ -38,7 +38,12 @@ echo "==> Installing production dependencies"
 "$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 echo "==> Running migrations"
-"$PHP_BIN" spark migrate --all
+MIGRATE_OUT="$("$PHP_BIN" -d disable_functions= spark migrate --all 2>&1)" || { echo "$MIGRATE_OUT"; exit 1; }
+echo "$MIGRATE_OUT"
+if grep -q "\[Error\]" <<<"$MIGRATE_OUT"; then
+    echo "Migration failed" >&2
+    exit 1
+fi
 
 echo "==> Clearing caches"
 "$PHP_BIN" spark cache:clear || true
