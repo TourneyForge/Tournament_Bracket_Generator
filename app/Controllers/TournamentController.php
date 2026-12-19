@@ -538,7 +538,7 @@ class TournamentController extends BaseController
 
     public function exportGallery(){
         $tournamentModel = model('\App\Models\TournamentModel');
-        $participantModel = model('\App\Models\ParticipantModel');
+        $tournamentMembers = model('\App\Models\TournamentMembersModel');
         $userModel = model('CodeIgniter\Shield\Models\UserModel');
         $shareSettingsModel = model('App\Models\ShareSettingsModel');
 
@@ -559,7 +559,7 @@ class TournamentController extends BaseController
             $statusLabel = TOURNAMENT_STATUS_LABELS[$tournament['status']];
             $type = $tournament['type'] == 1 ? 'Single' : 'Double';
             $evaluation_method = $tournament['evaluation_method'] == EVALUATION_METHOD_MANUAL ? "Manual" : "Voting";
-            $participants = count($participantModel->where('tournament_id', $tournament['id'])->findAll());
+            $participants = count($tournamentMembers->where('tournament_members.tournament_id', $tournament['id'])->participantInfo()->findAll());
             $availability_start = $tournament['available_start'];
             $availability_end = $tournament['available_end'];
 
