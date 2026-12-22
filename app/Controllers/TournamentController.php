@@ -217,11 +217,11 @@ class TournamentController extends BaseController
             return view('tournament/create', ['tournament' => $tournament, 'users' => $users, 'settingsBlock' => $settingsBlock, 'audioSettingsBlock' => $audioSettingsBlock, 'userSettings' => $settingsArray]);
         }
 
-        $audioSettings = $audioSettingModel->where(['tournament_id' => $id, 'type' => AUDIO_TYPE_FINAL_WINNER])->orderBy('type','asc')->findAll();
+        $audioSettings = $audioSettingModel->where('tournament_id', $id)->whereIn('type', [AUDIO_TYPE_FINAL_WINNER, AUDIO_TYPE_FINAL_WINNER_VIDEO])->orderBy('type','asc')->findAll();
         $tournament['win_audio_enabled'] = 0;
         if ($audioSettings) {
             foreach ($audioSettings as $aSetting) {
-                if ($aSetting['type'] == AUDIO_TYPE_FINAL_WINNER) {
+                if (in_array((int) $aSetting['type'], [AUDIO_TYPE_FINAL_WINNER, AUDIO_TYPE_FINAL_WINNER_VIDEO], true)) {
                     $tournament['win_audio_enabled'] = 1;
                 }
             }
@@ -332,11 +332,11 @@ class TournamentController extends BaseController
             return redirect()->to('/tournaments');
         }
 
-        $audioSettings = $audioSettingModel->where(['tournament_id' => $settings['tournament_id'], 'type' => AUDIO_TYPE_FINAL_WINNER])->orderBy('type','asc')->findAll();
+        $audioSettings = $audioSettingModel->where('tournament_id', $settings['tournament_id'])->whereIn('type', [AUDIO_TYPE_FINAL_WINNER, AUDIO_TYPE_FINAL_WINNER_VIDEO])->orderBy('type','asc')->findAll();
         $tournament['win_audio_enabled'] = 0;
         if ($audioSettings) {
             foreach ($audioSettings as $aSetting) {
-                if ($aSetting['type'] == AUDIO_TYPE_FINAL_WINNER) {
+                if (in_array((int) $aSetting['type'], [AUDIO_TYPE_FINAL_WINNER, AUDIO_TYPE_FINAL_WINNER_VIDEO], true)) {
                     $tournament['win_audio_enabled'] = 1;
                 }
             }

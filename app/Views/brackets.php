@@ -895,13 +895,27 @@ var changeVoteDisplayingMode = (element) => {
 </div>
 
 <?php if (isset($audioSettings) && $audioSettings): ?>
-<audio id="myAudio" preload="auto" data-starttime="<?= ($audioSettings[0]['start']) ? $audioSettings[0]['start'] : '' ?>" data-duration="<?= ($audioSettings[0]['duration']) ? $audioSettings[0]['duration'] : '' ?>">
-    <source src="<?= ($audioSettings[0]['source'] == 'f') ? '/uploads/' . $audioSettings[0]['path'] : '/uploads/' . $audioSettings[0]['path'] ?>" type="audio/mpeg" id="audioSrc">
+<?php $winnerMedia = $audioSettings[0]; ?>
+<?php if ((int) $winnerMedia['type'] === AUDIO_TYPE_FINAL_WINNER_VIDEO): ?>
+<div id="winnerVideoWrapper" class="winner-video-wrapper d-none">
+    <video id="winnerVideo" preload="auto" playsinline data-starttime="<?= esc($winnerMedia['start']) ?>" data-duration="<?= esc($winnerMedia['duration']) ?>">
+        <source src="/uploads/<?= esc($winnerMedia['path'], 'attr') ?>" type="video/mp4">
+    </video>
+    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-2" aria-label="Close" onclick="stopWinnerMedia()"></button>
+</div>
+
+<div class="buttons skipButtons">
+    <button id="stopVideoButton" class="d-none">Pause Video</button>
+</div>
+<?php else: ?>
+<audio id="myAudio" preload="auto" data-starttime="<?= esc($winnerMedia['start']) ?>" data-duration="<?= esc($winnerMedia['duration']) ?>">
+    <source src="/uploads/<?= esc($winnerMedia['path'], 'attr') ?>" type="audio/mpeg" id="audioSrc">
 </audio>
 
 <div class="buttons skipButtons">
     <button id="stopAudioButton" class="d-none">Pause Audio</button>
 </div>
+<?php endif; ?>
 <?php endif; ?>
 
 

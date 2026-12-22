@@ -4,6 +4,9 @@ function getSeconds(time) {
     return parseInt(timeArray[0] * 3600) + parseInt(timeArray[1] * 60) + parseInt(timeArray[2]);
 }
 
+// Each audio block excludes its video counterpart: generation audio/video and winner audio/video.
+const mediaRivals = { 0: 2, 2: 0, 1: 3, 3: 1 };
+
 function audioSettingToggleChange(element) {
     const settingPanel = $(element).parents('.audio-setting').find('.setting');
     if ($(element).prop("checked") == true) {
@@ -12,26 +15,17 @@ function audioSettingToggleChange(element) {
         radioElement.parent().parent().children('.audio-source').attr('disabled', false);
         settingPanel.removeClass('visually-hidden');
 
-        if ($(element).data('media-type') == 0) {
-            $('.toggle-audio-settings').eq(2).prop('checked', false)
-            audioSettingToggleChange($('.toggle-audio-settings').eq(2))
-            $('.toggle-audio-settings').eq(2).prop('disabled', true)
-        }
-        if ($(element).data('media-type') == 2) {
-            $('.toggle-audio-settings').eq(0).prop('checked', false)
-            audioSettingToggleChange($('.toggle-audio-settings').eq(0))
-            $('.toggle-audio-settings').eq(0).prop('disabled', true)
+        const rival = $('.toggle-audio-settings[data-media-type="' + mediaRivals[$(element).data('media-type')] + '"]');
+        if (rival.length) {
+            rival.prop('checked', false)
+            audioSettingToggleChange(rival[0])
+            rival.prop('disabled', true)
         }
     } else {
         settingPanel.find('input[type!="hidden"]').attr('disabled', true);
         settingPanel.addClass('visually-hidden');
 
-        if ($(element).data('media-type') == 0) {
-            $('.toggle-audio-settings').eq(2).prop('disabled', false)
-        }
-        if ($(element).data('media-type') == 2) {
-            $('.toggle-audio-settings').eq(0).prop('disabled', false)
-        }
+        $('.toggle-audio-settings[data-media-type="' + mediaRivals[$(element).data('media-type')] + '"]').prop('disabled', false)
     }
 
     settingPanel.find('.duration[type="text"]').attr('disabled', true);
@@ -108,7 +102,7 @@ function audioFileUpload(element) {
 
                 panel.find('input[type="hidden"]').val(data.path);
 
-                if (index == 0 && document.getElementById('myAudio')) {
+                if (index == 1 && document.getElementById('myAudio') && document.getElementById('audioSrc')) {
                     document.getElementById('audioSrc').setAttribute('src', '/uploads/' + data.path);
                     document.getElementById('myAudio').load();
                 }
@@ -124,10 +118,10 @@ function audioFileUpload(element) {
 }
 
 function videoFileUpload(element) {
-    var allowedTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+    var allowedTypes = ['video/mp4'];
 
     if (element.files[0] && !allowedTypes.includes(element.files[0].type)) {
-        $('#errorModal .errorDetails').html('Please upload video as *.mp4, *.webm, *.ogg format.')
+        $('#errorModal .errorDetails').html('Please upload video as *.mp4 format.')
         $("#errorModal").modal('show');
 
         element.value = '';
@@ -135,7 +129,7 @@ function videoFileUpload(element) {
     }
 
     if (element.files[0] && element.files[0].size > 512000000) {
-        $('#errorModal .errorDetails').html('Max video size is 500MB. Please upload small image.')
+        $('#errorModal .errorDetails').html('Max video size is 500MB. Please upload a smaller video.')
         $("#errorModal").modal('show');
         
         element.value = '';
@@ -162,7 +156,7 @@ function videoFileUpload(element) {
             $("#beforeProcessing").addClass('d-none')
 
             if (data.errors) {
-                $('#errorModal .errorDetails').html(data.errors.audio)
+                $('#errorModal .errorDetails').html(data.errors.video)
                 $("#errorModal").modal('show');
 
                 return false
@@ -176,11 +170,6 @@ function videoFileUpload(element) {
                 audioElement[0].src = '/uploads/' + data.path
                 audioElement[0].load();
 
-                if (index == 0 && document.getElementById('myAudio')) {
-                    document.getElementById('audioSrc').setAttribute('src', '/uploads/' + data.path);
-                    document.getElementById('myAudio').load();
-                }
-
                 panel.parents('.audio-setting').find('.startAt[type="hidden"]').val(0);
                 panel.parents('.audio-setting').find('.startAt[type="text"]').val("00:00:00");
             }
@@ -193,11 +182,12 @@ function videoFileUpload(element) {
 
 function applyDuration(audioElement, panel) {
     $(audioElement).on("loadedmetadata", function () {
+        const seconds = Math.floor(this.duration);
         const date = new Date(null);
-        date.setSeconds(this.duration);
-        panel.find('.stopAt[type="hidden"]').val(this.duration);
+        date.setSeconds(seconds);
+        panel.find('.stopAt[type="hidden"]').val(seconds);
         panel.find('.stopAt[type="text"]').val(date.toISOString().slice(11, 19));
-        panel.find('.duration').val(this.duration);
+        panel.find('.duration').val(seconds);
     });
 }
 

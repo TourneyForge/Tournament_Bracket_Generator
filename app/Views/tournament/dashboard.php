@@ -1736,12 +1736,7 @@ const changeSettings = (event) => {
 
             if (result.audioSettings) {
                 for (const [i, item] of Object.entries(result.audioSettings)) {
-                    if (item.type == <?= AUDIO_TYPE_BRACKET_GENERATION ?>) {
-                        $('.toggle-audio-settings').eq(<?= AUDIO_TYPE_BRACKET_GENERATION_VIDEO ?>).prop('disabled', true)
-                    }
-                    if (item.type == <?= AUDIO_TYPE_BRACKET_GENERATION_VIDEO ?>) {
-                        $('.toggle-audio-settings').eq(<?= AUDIO_TYPE_BRACKET_GENERATION ?>).prop('disabled', true)
-                    }
+                    $('.toggle-audio-settings[data-media-type="' + mediaRivals[item.type] + '"]').prop('disabled', true)
 
                     let panel = $('.audio-setting').eq(item.type);
                     panel.find("#toggle-audio-settings-" + item.type).prop(
@@ -1788,11 +1783,7 @@ const changeSettings = (event) => {
                     panel.find('input.duration').val(item.duration);
                 }
 
-                if (result.tournamentSettings.winner_audio_everyone == 1) {
-                    $('#winnerAudioForEveryone').attr('checked', true)
-                } else {
-                    $('#winnerAudioForEveryone').attr('checked', false)
-                }
+                $('#winnerAudioForEveryone, #winnerVideoForEveryone').prop('checked', result.tournamentSettings.winner_audio_everyone == 1)
             }
 
             $('#tournamentSettings').modal('show');

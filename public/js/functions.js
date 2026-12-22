@@ -369,40 +369,129 @@ let toggleShuffleParticipants = (checkbox) => {
     }
 }
 
-const stopBtn = document.getElementById('stopAudioButton')
-if (stopBtn) {
-    stopBtn.addEventListener('click', function () {
-        stopAudioPlaying()
-    });
-}
+let toggleMedia = (mediaId, buttonId, label) => {
+    const media = document.getElementById(mediaId);
+    const button = document.getElementById(buttonId);
+    if (!media || !button) {
+        return;
+    }
 
-let stopAudioPlaying = () => {
-    // Your code to stop audio goes here
-    const audio = document.getElementById('myAudio');
-
-    if (audio.paused) {
-        audio.play().then(() => {
-            document.getElementById('stopAudioButton').textContent = "Pause Audio";
+    if (media.paused) {
+        media.play().then(() => {
+            button.textContent = "Pause " + label;
         }).catch((error) => {
-            console.log('Audio play failed:', error);
-            document.getElementById('stopAudioButton').textContent = "Start Audio";
+            console.log(label + ' play failed:', error);
+            button.textContent = "Start " + label;
         });
     } else {
-        audio.pause();
-        document.getElementById('stopAudioButton').textContent = "Resume Audio";
+        media.pause();
+        button.textContent = "Resume " + label;
     }
 }
 
-let stopVideoPlaying = () => {
-    // Your code to stop audio goes here
-    const videoPlayer = document.getElementById('videoPlayer');
+let stopAudioPlaying = () => toggleMedia('myAudio', 'stopAudioButton', 'Audio');
+let stopVideoPlaying = () => toggleMedia(document.getElementById('videoPlayer') ? 'videoPlayer' : 'winnerVideo', 'stopVideoButton', 'Video');
 
-    if (videoPlayer.paused) {
-        videoPlayer.play();
-        document.getElementById('stopVideoButton').textContent = "Pause Video"
+const stopBtn = document.getElementById('stopAudioButton')
+if (stopBtn) {
+    stopBtn.addEventListener('click', stopAudioPlaying);
+}
+
+const stopVideoBtn = document.getElementById('stopVideoButton')
+if (stopVideoBtn) {
+    stopVideoBtn.addEventListener('click', stopVideoPlaying);
+}
+
+// The brackets page renders either #myAudio (winner audio) or #winnerVideo (winner video).
+let winnerMediaElement = () => document.getElementById('winnerVideo') || document.getElementById('myAudio');
+
+let stopWinnerMedia = () => {
+    const media = winnerMediaElement();
+    if (media) {
+        media.pause();
+        media.onended = null;
+    }
+
+    [['stopAudioButton', 'Audio'], ['stopVideoButton', 'Video']].forEach(([id, label]) => {
+        const button = document.getElementById(id);
+        if (button) {
+            button.classList.add('d-none');
+            button.textContent = "Pause " + label;
+        }
+    });
+
+    const wrapper = document.getElementById('winnerVideoWrapper');
+    if (wrapper) {
+        wrapper.classList.add('d-none');
+    }
+}
+
+let playWinnerMedia = () => {
+    const media = winnerMediaElement();
+    if (!media) {
+        return;
+    }
+
+    const isVideo = media.tagName === 'VIDEO';
+    const label = isVideo ? 'Video' : 'Audio';
+    const button = document.getElementById(isVideo ? 'stopVideoButton' : 'stopAudioButton');
+    const wrapper = document.getElementById('winnerVideoWrapper');
+
+    if (!media.paused && media._winnerStartedAt && (Date.now() - media._winnerStartedAt) < 3000) {
+        return;
+    }
+
+    const start = parseFloat(media.dataset.starttime) || 0;
+    const duration = parseFloat(media.dataset.duration) || 0;
+
+    if (media._winnerTick) {
+        media.removeEventListener('timeupdate', media._winnerTick);
+    }
+    media._winnerTick = () => {
+        if (duration > 0 && (media.currentTime - start) >= duration) {
+            stopWinnerMedia();
+        }
+    };
+    media.addEventListener('timeupdate', media._winnerTick);
+    media.onended = stopWinnerMedia;
+
+    if (wrapper) {
+        wrapper.classList.remove('d-none');
+    }
+    if (button) {
+        button.classList.remove('d-none');
+        button.textContent = "Pause " + label;
+    }
+
+    const begin = () => {
+        media.currentTime = start;
+        media._winnerStartedAt = Date.now();
+        media.play().catch(() => {
+            if (button) {
+                button.textContent = "Start " + label;
+            }
+
+            document.addEventListener('click', function resume(event) {
+                if (!event.isTrusted) {
+                    return;
+                }
+                document.removeEventListener('click', resume);
+                if (button && button.contains(event.target)) {
+                    return;
+                }
+                media.play().then(() => {
+                    if (button) {
+                        button.textContent = "Pause " + label;
+                    }
+                }).catch(() => { });
+            });
+        });
+    };
+
+    if (media.readyState >= 1) {
+        begin();
     } else {
-        videoPlayer.pause();
-        document.getElementById('stopVideoButton').textContent = "Resume Video"
+        media.addEventListener('loadedmetadata', begin, { once: true });
     }
 }
 

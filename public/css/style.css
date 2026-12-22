@@ -1703,3 +1703,21 @@ li.context-menu-item.context-menu-disabled span {
   width: 30px;
   height: 30px;
 }
+/* Winner video shown over the brackets */
+.winner-video-wrapper {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1055;
+  width: min(480px, 92vw);
+  background: #000;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+}
+
+.winner-video-wrapper video {
+  display: block;
+  width: 100%;
+  border-radius: 0.5rem;
+}

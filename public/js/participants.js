@@ -58,8 +58,14 @@ function callShuffle(enableShuffling = true) {
 }
 
 function skipShuffling() {
-    audio.pause();
-    document.getElementById('stopAudioButton').textContent = "Resume Audio"
+    if (audio) {
+        audio.pause();
+        document.getElementById('stopAudioButton').textContent = "Resume Audio"
+    }
+    if (videoPlayer) {
+        videoPlayer.pause();
+        document.getElementById('stopVideoButton').textContent = "Resume Video"
+    }
     shuffle_duration = 0;
 }
 

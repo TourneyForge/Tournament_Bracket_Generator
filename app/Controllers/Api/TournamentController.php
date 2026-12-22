@@ -395,7 +395,7 @@ class TournamentController extends BaseController
                         isset($this->request->getPost('setting-toggle')[$index]) &&
                         $this->request->getPost('setting-toggle')[$index] == 'on'
                     ) {
-                        if ($index == 2) {
+                        if (in_array((int) $index, [AUDIO_TYPE_BRACKET_GENERATION_VIDEO, AUDIO_TYPE_FINAL_WINNER_VIDEO], true)) {
                             $path = ($this->request->getPost('source')[$index] == 'f')
                                 ? $this->request->getPost('file-path')[$index]
                                 : $uploadConfig->urlVideoUploadPath . $this->process($this->request->getPost('url')[$index], 'video');
@@ -415,9 +415,9 @@ class TournamentController extends BaseController
                             'tournament_id' => $tournament_id,
                             'user_id' => $user_id,
                             'type' => $index,
-                            'duration' => $this->request->getPost('duration')[$index],
-                            'start' => $this->request->getPost('start')[$index],
-                            'end' => $this->request->getPost('stop')[$index],
+                            'duration' => $this->mediaSeconds($this->request->getPost('duration')[$index]),
+                            'start' => $this->mediaSeconds($this->request->getPost('start')[$index]),
+                            'end' => $this->mediaSeconds($this->request->getPost('stop')[$index]),
                             'url' => $url,
                         ];
     
@@ -747,7 +747,7 @@ class TournamentController extends BaseController
                 }
 
                 if (isset($this->request->getPost('setting-toggle')[$index]) && $this->request->getPost('setting-toggle')[$index] == 'on') {
-                    if ($index == 2) {
+                    if (in_array((int) $index, [AUDIO_TYPE_BRACKET_GENERATION_VIDEO, AUDIO_TYPE_FINAL_WINNER_VIDEO], true)) {
                         $path = ($this->request->getPost('source')[$index] == 'f') ? $this->request->getPost('file-path')[$index] : $uploadConfig->urlVideoUploadPath . $this->process($this->request->getPost('url')[$index], 'video');
                     } else {
                         $path = ($this->request->getPost('source')[$index] == 'f') ? $this->request->getPost('file-path')[$index] : $uploadConfig->urlAudioUploadPath . $this->process($this->request->getPost('url')[$index]);
@@ -758,9 +758,9 @@ class TournamentController extends BaseController
                     $audioSetting['tournament_id'] = $tournament_id;
                     $audioSetting['user_id'] = auth()->user()->id;
                     $audioSetting['type'] = $index;
-                    $audioSetting['duration'] = $this->request->getPost('duration')[$index];
-                    $audioSetting['start'] = $this->request->getPost('start')[$index];
-                    $audioSetting['end'] = $this->request->getPost('stop')[$index];
+                    $audioSetting['duration'] = $this->mediaSeconds($this->request->getPost('duration')[$index]);
+                    $audioSetting['start'] = $this->mediaSeconds($this->request->getPost('start')[$index]);
+                    $audioSetting['end'] = $this->mediaSeconds($this->request->getPost('stop')[$index]);
                     $audioSetting['url'] = ($this->request->getPost('source')[$index] == 'f') ? null : $this->request->getPost('url')[$index];
 
                     $audioSettingModel->save($audioSetting);
@@ -783,6 +783,14 @@ class TournamentController extends BaseController
         }
 
         return json_encode(['msg' => $msg, 'data' => $this->request->getPost()]);
+    }
+
+    /**
+     * The media columns are varchar(8): keep whole seconds so metadata decimals never overflow them.
+     */
+    private function mediaSeconds($value): string
+    {
+        return (string) max(0, (int) floor((float) $value));
     }
 
     public function process($youtubeLink, $type = 'audio')

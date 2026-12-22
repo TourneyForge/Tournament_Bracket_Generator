@@ -47,6 +47,41 @@ let filteredNames
 let videoPlayer = document.getElementById('videoPlayer');
 let videoStartTime = 0;
 let video_duration = 10;
+// Pause/resume is handled once in functions.js; a blocked autoplay leaves the button on "Start".
+function startShuffleMedia(el, setting, buttonId, label) {
+    const button = document.getElementById(buttonId);
+    const start = parseInt(setting.start) || 0;
+    const duration = parseInt(setting.duration) || 0;
+
+    el.src = '/uploads/' + setting.path;
+    button.classList.remove('d-none');
+    button.textContent = 'Pause ' + label;
+
+    el.addEventListener('loadedmetadata', () => {
+        el.currentTime = start;
+    }, { once: true });
+
+    el.addEventListener('canplay', () => {
+        el.play().then(() => {
+            button.textContent = 'Pause ' + label;
+        }).catch((error) => {
+            console.log(label + ' autoplay was blocked, waiting for a click:', error);
+            button.textContent = 'Start ' + label;
+        });
+    }, { once: true });
+
+    if (duration > 0) {
+        el.addEventListener('timeupdate', () => {
+            if (!el.paused && (el.currentTime - start) >= duration) {
+                el.pause();
+                button.textContent = 'Resume ' + label;
+            }
+        });
+    }
+
+    el.load();
+}
+
 let tournamentTypeConsts = {
     's': '<?= TOURNAMENT_TYPE_SINGLE ?>',
     'd': '<?= TOURNAMENT_TYPE_DOUBLE ?>',
@@ -330,107 +365,18 @@ $(document).ready(function() {
              *  define('AUDIO_TYPE_BRACKET_GENERATION_VIDEO', 2)
              */
             if (tournament && tournament.audio) {
-                if (tournament.audio[0]) {
-                    audio.src = '/uploads/' + tournament.audio[0].path;
-                    audio.load();
-                    
-                    // Remove any existing event listeners to prevent duplicates
-                    audio.removeEventListener('loadedmetadata', setAudioTime);
-                    audio.removeEventListener('canplay', playAudio);
-                    
-                    function setAudioTime() {
-                        audio.currentTime = parseInt(tournament.audio[0].start);
-                    }
-                    
-                    function playAudio() {
-                        audio.play().then(() => {
-                            console.log('Audio playback started successfully');
-                        }).catch((error) => {
-                            console.log('Audio autoplay was prevented, requiring user interaction:', error);
-                            document.getElementById('stopAudioButton').textContent = "Start Audio";
-                            document.getElementById('stopAudioButton').onclick = function() {
-                                audio.play().then(() => {
-                                    document.getElementById('stopAudioButton').textContent = "Pause Audio";
-                                    document.getElementById('stopAudioButton').onclick = function() {
-                                        stopAudioPlaying();
-                                    };
-                                });
-                            };
-                        });
-                    }
-                    
-                    // Wait for the audio to load before setting currentTime and playing
-                    audio.addEventListener('loadedmetadata', setAudioTime);
-                    audio.addEventListener('canplay', playAudio);
-                    
-                    shuffle_duration = parseInt(tournament.audio[0].duration);
-                    document.getElementById('stopAudioButton').classList.remove('d-none');
-                } else if (audio.dataset.path) {
-                    // Fallback to data attribute if tournament.audio is not available
-                    audio.src = '/uploads/' + audio.dataset.path;
-                    audio.load();
-                    
-                    function setFallbackAudioTime() {
-                        audio.currentTime = parseInt(audio.dataset.starttime || 0);
-                    }
-                    
-                    function playFallbackAudio() {
-                        audio.play().then(() => {
-                            console.log('Audio playback started successfully');
-                        }).catch((error) => {
-                            console.log('Audio autoplay was prevented, requiring user interaction:', error);
-                            document.getElementById('stopAudioButton').textContent = "Start Audio";
-                            document.getElementById('stopAudioButton').onclick = function() {
-                                audio.play().then(() => {
-                                    document.getElementById('stopAudioButton').textContent = "Pause Audio";
-                                    document.getElementById('stopAudioButton').onclick = function() {
-                                        stopAudioPlaying();
-                                    };
-                                });
-                            };
-                        });
-                    }
-                    
-                    audio.addEventListener('loadedmetadata', setFallbackAudioTime);
-                    audio.addEventListener('canplay', playFallbackAudio);
-                    
-                    shuffle_duration = parseInt(audio.dataset.duration || 10);
-                    document.getElementById('stopAudioButton').classList.remove('d-none');
+                const generationAudio = tournament.audio[<?= AUDIO_TYPE_BRACKET_GENERATION ?>];
+                const generationVideo = tournament.audio[<?= AUDIO_TYPE_BRACKET_GENERATION_VIDEO ?>];
+
+                if (generationAudio) {
+                    startShuffleMedia(audio, generationAudio, 'stopAudioButton', 'Audio');
+                    shuffle_duration = parseInt(generationAudio.duration) || shuffle_duration;
                 }
 
-                /** Video player setting */
-                if (tournament.audio[2]) {
+                if (generationVideo) {
                     videoPlayer.classList.remove('d-none');
-                    videoPlayer.src = '/uploads/' + tournament.audio[2].path;
-                    videoPlayer.load();
-                    
-                    function setVideoTime() {
-                        videoPlayer.currentTime = parseInt(tournament.audio[2].start);
-                    }
-                    
-                    function playVideo() {
-                        videoPlayer.play().then(() => {
-                            console.log('Video playback started successfully');
-                        }).catch((error) => {
-                            console.log('Video autoplay was prevented, requiring user interaction:', error);
-                            document.getElementById('stopVideoButton').textContent = "Start Video";
-                            document.getElementById('stopVideoButton').onclick = function() {
-                                videoPlayer.play().then(() => {
-                                    document.getElementById('stopVideoButton').textContent = "Pause Video";
-                                    document.getElementById('stopVideoButton').onclick = function() {
-                                        stopVideoPlaying();
-                                    };
-                                });
-                            };
-                        });
-                    }
-                    
-                    // Wait for the video to load before setting currentTime and playing
-                    videoPlayer.addEventListener('loadedmetadata', setVideoTime);
-                    videoPlayer.addEventListener('canplay', playVideo);
-                    
-                    shuffle_duration = parseInt(tournament.audio[2].duration);
-                    document.getElementById('stopVideoButton').classList.remove('d-none');
+                    startShuffleMedia(videoPlayer, generationVideo, 'stopVideoButton', 'Video');
+                    shuffle_duration = parseInt(generationVideo.duration) || shuffle_duration;
                 }
             }
 
@@ -1215,7 +1161,7 @@ var performReuseParticipants = (reuse_id = null) => {
                 <div class="video-wrapper col-12">
                     <?php if (isset($tournament['audio']) && isset($tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO])) : ?>
                     <video id="videoPlayer" class="col-12 d-none" preload="auto" data-starttime="<?= ($tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['start']) ? $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['start'] : '' ?>" data-duration="<?= ($tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['duration']) ? $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['duration'] : '' ?>">
-                        <source src="<?= ($tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['source'] == 'f') ? '/uploads/' . $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['path'] : '/uploads/' . $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['path'] ?>" type="audio/mpeg" id="audioSrc">
+                        <source src="<?= ($tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['source'] == 'f') ? '/uploads/' . $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['path'] : '/uploads/' . $tournament['audio'][AUDIO_TYPE_BRACKET_GENERATION_VIDEO]['path'] ?>" type="video/mp4" id="videoSrc">
                     </video>
                     <?php else: ?>
                     <video id="videoPlayer" class="col-12 d-none"></video>
