@@ -18,24 +18,6 @@
     <?= $this->renderSection('pageStyles') ?>
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/style.css">
-    <style>
-        .hamburger-btn { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 42px; height: 38px; padding: 0 9px; border: 1px solid rgba(0, 0, 0, .15); border-radius: .375rem; background: transparent; cursor: pointer; }
-        .hamburger-btn span { display: block; height: 2px; width: 100%; background: #212529; border-radius: 2px; transition: transform .2s, opacity .2s; }
-        .hamburger-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-        .hamburger-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-        .side-menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; z-index: 2000; }
-        .side-menu-backdrop.open { opacity: 1; visibility: visible; }
-        .side-menu { position: fixed; top: 0; right: 0; height: 100vh; height: 100dvh; width: min(320px, 85vw); background: #fff; color: #212529; box-shadow: -4px 0 18px rgba(0, 0, 0, .2); transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility .25s; z-index: 2001; overflow-y: auto; }
-        .side-menu.open { transform: translateX(0); visibility: visible; }
-        .side-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(0, 0, 0, .12); font-weight: 600; font-size: 1.1rem; }
-        .side-menu-close { border: 0; background: transparent; font-size: 1.9rem; line-height: 1; cursor: pointer; color: inherit; }
-        .side-menu-list { list-style: none; margin: 0; padding: 8px 0; }
-        .side-menu-link { display: block; padding: 13px 20px; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
-        .side-menu-link:hover, .side-menu-link:focus { background: rgba(0, 0, 0, .06); }
-        .side-menu-link.active { font-weight: 600; border-left-color: #0d6efd; background: rgba(13, 110, 253, .08); }
-        body.side-menu-open { overflow: hidden; }
-    </style>
 </head>
 
 <body class="<?= (isset($page) && $page == 'view' && isset($tournament) && $tournament['theme']) ? 'bg-' . $tournament['theme'] : 'bg-light' ?>">
@@ -108,34 +90,41 @@
                     <a class="btn btn-primary me-2 order-lg-4" href="<?= base_url('register') ?>">Signup</a>
                     <?php endif; ?>
 
-                    <button class="hamburger-btn ms-2 order-lg-5" type="button" id="hamburgerBtn" aria-label="Open menu" aria-controls="sideMenu" aria-expanded="false">
-                        <span></span><span></span><span></span>
+                    <button class="navbar-toggler ms-2 order-lg-5" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
                     </button>
 
-                    <div class="side-menu-backdrop" id="sideMenuBackdrop"></div>
-                    <aside class="side-menu" id="sideMenu" aria-label="Main menu" aria-hidden="true">
-                        <div class="side-menu-head">
-                            <span>Menu</span>
-                            <button type="button" class="side-menu-close" id="sideMenuClose" aria-label="Close menu">&times;</button>
-                        </div>
-                        <ul class="side-menu-list">
-                            <li>
-                                <a class="side-menu-link home <?= current_url()==base_url() ? 'active' : '' ?>" href="<?= base_url() ?>">Home</a>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link home d-flex align-items-center <?php if(current_url()==base_url()){echo "active";}?>" aria-current="page" href="<?= base_url() ?>">
+                                    Home
+                                </a>
                             </li>
-                            <li>
-                                <a class="side-menu-link gallery <?= current_url()==base_url('gallery') ? 'active' : '' ?>" href="<?= base_url('gallery') . '?filter=glr' ?>">Tournament Gallery</a>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link gallery d-flex align-items-center <?php if(current_url()==base_url('gallery')){echo "active";}?>" href="<?= base_url('gallery') ?>?filter=glr">
+                                    Tournament Gallery
+                                </a>
                             </li>
-                            <li>
-                                <a class="side-menu-link dashboard <?= current_url()==base_url('tournaments') ? 'active' : '' ?>" href="<?= base_url('tournaments') ?>">My Tournament Dashboard</a>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link dashboard d-flex align-items-center <?php if(current_url()==base_url('tournaments')){echo "active";}?>" href="<?= base_url('tournaments') ?>">
+                                    My Tournament Dashboard
+                                </a>
                             </li>
-                            <li>
-                                <a class="side-menu-link leaderboard <?= current_url()==base_url('participants') ? 'active' : '' ?>" href="<?= base_url('participants') ?>">Participant Leaderboard</a>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link leaderboard d-flex align-items-center <?php if(current_url()==base_url('participants')){echo "active";}?>" aria-current="page" href="<?= base_url('participants') ?>">
+                                    Participant Leaderboard
+                                </a>
                             </li>
-                            <li>
-                                <a class="side-menu-link faq <?= current_url()==base_url('contact') ? 'active' : '' ?>" href="<?= base_url('contact') ?>">About, FAQ, and Contact</a>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link faq d-flex align-items-center <?php if(current_url()==base_url('contact')){echo "active";}?>" href="<?= base_url('contact') ?>">
+                                    About, FAQ, and Contact
+                                </a>
                             </li>
-                            <li>
-                                <a class="side-menu-link terms <?= current_url()==base_url('terms') ? 'active' : '' ?>" href="<?= base_url('terms') ?>">Terms of Service &amp; Privacy Policy</a>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link terms d-flex align-items-center <?php if(current_url()==base_url('terms')){echo "active";}?>" href="<?= base_url('terms') ?>">
+                                    Terms of Service & Privacy Policy
+                                </a>
                             </li>
                         </ul>
                     </div>
@@ -378,33 +367,6 @@
     if (!localStorage.getItem('cookie_consent')) {
         document.getElementById('cookieConsentModal').style.display = 'block';
     }
-    </script>
-    <script>
-    (function () {
-        var btn = document.getElementById('hamburgerBtn');
-        var menu = document.getElementById('sideMenu');
-        var backdrop = document.getElementById('sideMenuBackdrop');
-        var closeBtn = document.getElementById('sideMenuClose');
-        if (!btn || !menu || !backdrop) return;
-        document.body.appendChild(backdrop);
-        document.body.appendChild(menu);
-        function setOpen(open) {
-            menu.classList.toggle('open', open);
-            backdrop.classList.toggle('open', open);
-            document.body.classList.toggle('side-menu-open', open);
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-            menu.setAttribute('aria-hidden', open ? 'false' : 'true');
-            if (open) { closeBtn.focus(); } else { btn.focus(); }
-        }
-        btn.addEventListener('click', function () { setOpen(!menu.classList.contains('open')); });
-        closeBtn.addEventListener('click', function () { setOpen(false); });
-        backdrop.addEventListener('click', function () { setOpen(false); });
-        menu.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && menu.classList.contains('open')) setOpen(false);
-        });
-    })();
     </script>
     <?= $this->renderSection('pageScripts') ?>
 </body>
