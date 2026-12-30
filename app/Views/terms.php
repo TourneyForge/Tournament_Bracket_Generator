@@ -19,7 +19,7 @@
         <div class="col-12">
             <p>Welcome to <strong>TourneyForge</strong>!</p>
             <p>These Terms of Service ("Terms") govern your access to and use of <strong>TourneyForge</strong> ("the Platform"), including all features, services, and content available through our website. <br />
-                By using the Platform, you <strong>agree to these Terms</strong> — so please read them carefully.</p>
+                By using the Platform, you <strong>agree to these Terms</strong>, so please read them carefully.</p>
 
             <p><strong>1. Acceptance of Terms</strong></p>
             <p class="mb-1 ps-2">By accessing or using the Platform, you confirm that you have read, understood, and agree to these Terms. If you do not agree, please do not use the platform/site.</p>
@@ -66,7 +66,7 @@
 
             <p class="mb-1 ps-2"><strong>User Controls:</strong></p>
             <p class="mb-0 ps-3">• Manage or remove your account data from Profile Settings (hide email, update name, close account).</p>
-            <p class="mb-0 ps-3">• To revoke TourneyForge’s access to your Google account, remove the app permission from your Google Account’s Security &gt; Third-party apps with account access page. Revoking access prevents future Google sign-ins but does not automatically delete data stored in our system—use account deletion to remove stored data.</p>
+            <p class="mb-0 ps-3">• To revoke TourneyForge’s access to your Google account, remove the app permission from your Google Account’s Security &gt; Third-party apps with account access page. Revoking access prevents future Google sign-ins but does not automatically delete data stored in our system. Use account deletion to remove stored data.</p>
 
             <p class="mb-1 ps-2"><strong>Contact & Data Requests:</strong> For data deletion, access requests, or privacy questions, contact us at <a href="mailto:info@tourneyforge.com">info@tourneyforge.com</a>. We will respond to verifiable requests from account owners and provide next steps or confirmation within a reasonable timeframe.</p>
 

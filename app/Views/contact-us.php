@@ -66,7 +66,7 @@
                                 </button>
                             </h5>
                             <div id="explainAuth" class="accordion-collapse collapse p-3 show" data-bs-parent="#faqItems">
-                                <p class="ps-2">Great question! While you can create and administer tournaments for free without an account, signing up unlocks the full power of your <a href="<?= base_url('tournaments') ?>">Tournament Dashboard</a> — giving you more control and flexibility.</p>
+                                <p class="ps-2">Great question! While you can create and administer tournaments for free without an account, signing up unlocks the full power of your <a href="<?= base_url('tournaments') ?>">Tournament Dashboard</a>, giving you more control and flexibility.</p>
                             </div>
                         </div>
                         <div class="accordion-item">
@@ -92,7 +92,7 @@
                                 </button>
                             </h5>
                             <div id="explainGuestMode" class="accordion-collapse collapse p-3" data-bs-parent="#faqItems">
-                                <p class="ps-2">Absolutely! You can create and manage tournaments as a guest with <strong>no restrictions</strong> — except for one:</p>
+                                <p class="ps-2">Absolutely! You can create and manage tournaments as a guest with <strong>no restrictions</strong>, except for one:</p>
                                 <p class="ps-2">To prevent spam, guest-created tournaments are <strong>automatically deleted after 24 hours</strong>.</p>
                                 <p class="ps-2">If you’d like to keep your tournament beyond this period, simply <a href="<?= base_url('register') ?>">Sign up</a> or <a href="<?= base_url('login') ?>">Log in</a> to claim and preserve it!</p>
                             </div>

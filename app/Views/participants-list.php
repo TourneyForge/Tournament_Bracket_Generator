@@ -516,7 +516,7 @@ let toggleAlertCollapse = () => {
                     In contrast, anonymous participants have separate records for each tournament they join. <br />
                     Even if an anonymous participant uses the same name across multiple tournaments, there is no way to
                     verify if they are the same individual or different participants.<br />
-                    This is one of the key benefits of registration—it allows for proper verification, ensuring consistency
+                    This is one of the key benefits of registration: it allows for proper verification, ensuring consistency
                     and prioritizing registered participants on the leaderboard!
                 </div>
 

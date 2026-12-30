@@ -69,7 +69,7 @@ document.querySelector('.teleport').addEventListener('click', function(e) {
                     Build Epic Brackets with a Click, all for free!<br />
                 </p>
                 <div>
-                    Choose from various elimination types, customize themes, and decide how winners are determined — manually or through voting.<br />
+                    Choose from various elimination types, customize themes, and decide how winners are determined, manually or through voting.<br />
                     Make your tournaments truly immersive with audio/video playback for dramatic matchups and thrilling finales.<br />
                     Plus, enjoy sleek animations that bring your brackets to life!
                 </div>
