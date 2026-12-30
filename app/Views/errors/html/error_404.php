@@ -24,7 +24,7 @@
     <main role="main">
         <div class="header border-bottom sticky-top">
             <div class="container-fluid">
-                <nav class="navbar navbar-light bg-body-tertiary position-relative d-flex p-0">
+                <nav class="navbar navbar-expand-lg navbar-light bg-body-tertiary position-relative d-flex p-0">
                     <a class="navbar-brand me-auto pe-3" href="<?= base_url() ?>"><img src="/images/logo.png" class="logo" /></a>
 
                     <?php if (auth()->user() && auth()->user()->id) : ?>
@@ -89,49 +89,43 @@
                     <a class="btn btn-primary me-2 order-lg-4" href="<?= base_url('register') ?>">Signup</a>
                     <?php endif; ?>
 
-                    <button class="navbar-toggler ms-2 order-lg-5" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-label="Open menu">
+                    <button class="navbar-toggler ms-2 order-lg-5" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>
                     </button>
 
-                    <div class="offcanvas offcanvas-end" style="max-width: 85vw;" tabindex="-1" id="navbarSupportedContent" aria-labelledby="navbarMenuLabel">
-                        <div class="offcanvas-header border-bottom">
-                            <h5 class="offcanvas-title" id="navbarMenuLabel">Menu</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                        </div>
-                        <div class="offcanvas-body">
-                            <ul class="navbar-nav">
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link home d-flex align-items-center <?php if(current_url()==base_url()){echo "active";}?>" aria-current="page" href="<?= base_url() ?>">
-                                        Home
-                                    </a>
-                                </li>
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link gallery d-flex align-items-center <?php if(current_url()==base_url('gallery')){echo "active";}?>" href="<?= base_url('gallery') ?>?filter=glr">
-                                        Tournament Gallery
-                                    </a>
-                                </li>
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link dashboard d-flex align-items-center <?php if(current_url()==base_url('tournaments')){echo "active";}?>" href="<?= base_url('tournaments') ?>">
-                                        My Tournament Dashboard
-                                    </a>
-                                </li>
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link leaderboard d-flex align-items-center <?php if(current_url()==base_url('participants')){echo "active";}?>" aria-current="page" href="<?= base_url('participants') ?>">
-                                        Participant Leaderboard
-                                    </a>
-                                </li>
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link faq d-flex align-items-center <?php if(current_url()==base_url('contact')){echo "active";}?>" href="<?= base_url('contact') ?>">
-                                        About, FAQ, and Contact
-                                    </a>
-                                </li>
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link terms d-flex align-items-center <?php if(current_url()==base_url('terms')){echo "active";}?>" href="<?= base_url('terms') ?>">
-                                        Terms of Service & Privacy Policy
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link home d-flex align-items-center <?php if(current_url()==base_url()){echo "active";}?>" aria-current="page" href="<?= base_url() ?>">
+                                    Home
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link gallery d-flex align-items-center <?php if(current_url()==base_url('gallery')){echo "active";}?>" href="<?= base_url('gallery') ?>?filter=glr">
+                                    Tournament Gallery
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link dashboard d-flex align-items-center <?php if(current_url()==base_url('tournaments')){echo "active";}?>" href="<?= base_url('tournaments') ?>">
+                                    My Tournament Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link leaderboard d-flex align-items-center <?php if(current_url()==base_url('participants')){echo "active";}?>" aria-current="page" href="<?= base_url('participants') ?>">
+                                    Participant Leaderboard
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link faq d-flex align-items-center <?php if(current_url()==base_url('contact')){echo "active";}?>" href="<?= base_url('contact') ?>">
+                                    About, FAQ, and Contact
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center">
+                                <a class="nav-link terms d-flex align-items-center <?php if(current_url()==base_url('terms')){echo "active";}?>" href="<?= base_url('terms') ?>">
+                                    Terms of Service & Privacy Policy
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </nav>
             </div>
